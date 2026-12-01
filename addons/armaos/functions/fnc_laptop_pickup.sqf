@@ -50,9 +50,8 @@ if (!isNull _mutex) then {
 	};
 	// If someone is using the laptop, close their terminal dialog
 	// This ensures clean state saving via the dialog unload event handler
-	private _terminalDialog = _mutex getVariable ["AE3_terminalDialog", displayNull];
-	if (!isNull _terminalDialog) then {
-		closeDialog 0;
+	if (isPlayer _mutex) then {
+		[0] remoteExec ["closeDialog", _mutex];
 		sleep 0.1;
 	};
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Hotfix (v2.1.0.9)
+
+### Changed
+- Laptop pickup messages (no space, cannot pick up, limit, packed) show to the picking player on dedicated servers.
+- Pickup of an in-use laptop closes the user's dialog on their machine.
+- Pickup stops when 512 laptop IDs are in use instead of assigning ID 513.
+
 ## Hotfix (v2.1.0.8)
 
 ### Changed

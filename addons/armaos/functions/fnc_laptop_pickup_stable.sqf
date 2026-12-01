@@ -38,9 +38,8 @@ if (!isNull _mutex) then {
 		diag_log format ["[AE3 DEBUG] [%1] laptop_pickup_stable: Laptop is in use by %2, closing terminal", time, _mutex];
 	};
 	// If someone is using the laptop, close their terminal dialog
-	private _terminalDialog = _mutex getVariable ["AE3_terminalDialog", displayNull];
-	if (!isNull _terminalDialog) then {
-		closeDialog 0;
+	if (isPlayer _mutex) then {
+		[0] remoteExec ["closeDialog", _mutex];
 		sleep 0.1;
 	};
 
@@ -63,7 +62,7 @@ private _laptopTracker = missionNamespace getVariable ["AE3_LAPTOP_STABLE_TRACKE
 private _itemClass = getText ((configOf _target) >> "ae3_item");
 
 if (_itemClass == "") exitWith {
-	hint "This laptop cannot be picked up into inventory.";
+	"This laptop cannot be picked up into inventory." remoteExec ["hint", _player];
 	false
 };
 
@@ -71,19 +70,20 @@ if (_itemClass == "") exitWith {
 private _id = 1;
 private _item = _itemClass + "_ID_";
 
-while {(_item + str _id) in _laptopTracker} do {
+while {_id <= 512 && {(_item + str _id) in _laptopTracker}} do {
 	_id = _id + 1;
-	if (_id > 512) exitWith {
-		hint "Cannot carry more than 512 unique laptops at once.";
-		false
-	};
+};
+
+if (_id > 512) exitWith {
+	"Cannot carry more than 512 unique laptops at once." remoteExec ["hint", _player];
+	false
 };
 
 _item = _item + (str _id);
 
 // Check if player has inventory space
 if !([_player, _item] call CBA_fnc_canAddItem) exitWith {
-	hint "No storage space in inventory";
+	"No storage space in inventory" remoteExec ["hint", _player];
 	if (AE3_DebugMode) then {
 		diag_log format ["[AE3 DEBUG] [%1] laptop_pickup_stable: Player %2 has no inventory space for %3", time, _player, _item];
 	};
@@ -133,7 +133,7 @@ if (AE3_DebugMode) then {
 [_target, _id, _player] remoteExec ["AE3_armaos_fnc_laptop_promptNameAndStore", _player];
 
 // Show feedback to player
-hint format ["Packed RootBook %1 into inventory", _id];
+(format ["Packed RootBook %1 into inventory", _id]) remoteExec ["hint", _player];
 
 if (AE3_DebugMode) then {
 	diag_log format ["[AE3 DEBUG] [%1] ========== laptop_pickup_stable COMPLETE ==========", time];

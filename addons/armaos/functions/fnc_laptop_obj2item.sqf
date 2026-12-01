@@ -21,14 +21,14 @@ params ["_object", "_player"];
 private _itemClass = getText ((configOf _object) >> "ae3_item");
 
 if (_itemClass == "") exitWith {
-	hint "This laptop cannot be picked up into inventory.";
+	"This laptop cannot be picked up into inventory." remoteExec ["hint", _player];
 	false
 };
 
 private _buffer = missionNamespace getVariable ["AE3_LAPTOP_ITEM", createHashMap];
 
 if (count _buffer > 511) exitWith {
-	hint "Cannot carry more than 512 unique laptops at once.";
+	"Cannot carry more than 512 unique laptops at once." remoteExec ["hint", _player];
 	false
 };
 
@@ -51,7 +51,7 @@ _item = _item + (str _id);
 
 // Check if player has inventory space
 if !([_player, _item] call CBA_fnc_canAddItem) exitWith {
-	hint "No storage space in inventory";
+	"No storage space in inventory" remoteExec ["hint", _player];
 	false
 };
 
@@ -171,7 +171,7 @@ missionNamespace setVariable ["AE3_LAPTOP_ITEM", _buffer, false]; // Server-side
 [_player, _item, true] remoteExecCall ["CBA_fnc_addItem", _player];
 
 // Show feedback to player - show "Laptop N" based on ID
-hint format ["Packed Laptop %1 into inventory", _id];
+(format ["Packed Laptop %1 into inventory", _id]) remoteExec ["hint", _player];
 
 // Delete the ground object
 deleteVehicle _object;
